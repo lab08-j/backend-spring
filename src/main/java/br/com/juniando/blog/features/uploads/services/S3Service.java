@@ -34,6 +34,14 @@ public class S3Service {
         this.imageUploadRepository = imageUploadRepository;
     }
 
+    /**
+     * Save images in storage service
+     * @param files List of MultipartFile containing images.
+     * @return List of ImageUpload containing url these images.
+     * @throws IOException if corrupted files or block process.
+     * @throws IllegalArgumentException if files not images format.
+     * @throws MultipartException if files empty.
+     */
     public List<ImageUpload> uploadFiles (List<MultipartFile> files) throws IOException, IllegalArgumentException, MultipartException {
 
         if (files.isEmpty()) {
@@ -51,22 +59,13 @@ public class S3Service {
         return imageUploadList;
     }
 
-    /*
-    public List<String> uploadFiles (List<MultipartFile> files) throws IOException {
-
-        if (files.isEmpty()) {
-            return new ArrayList<>();
-        }
-
-        List<String> linksUploaded = new ArrayList<>();
-        for (MultipartFile fileTemp : files){
-            linksUploaded.add(uploadFile(fileTemp));
-        }
-
-        return linksUploaded;
-    }
-    */
-
+    /**
+    * Make the upload of images PNG, JPEG and WEBP.
+    * @param file - One image
+    * @return Receive the return of the saveUrlImage send String containing url generated.
+    * @throws IOException if file no exist.
+    * @throws IllegalArgumentException if the file not compatible with types authorized.
+    * */
     public ImageUpload uploadFile(MultipartFile file) throws IOException, IllegalArgumentException {
 
         if (!FileValidation.isValidFileType(file)) {
@@ -87,37 +86,23 @@ public class S3Service {
         return saveUrlImage(urlImage);
     }
 
-    /*
-    public String uploadFile(MultipartFile file) throws IOException {
-        String key = UUID.randomUUID()+"-"+file.getOriginalFilename();
-
-        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(key)
-                .contentType(file.getContentType())
-                .build();
-        s3Client.putObject(putObjectRequest, RequestBody.fromBytes(file.getBytes()));
-
-        String urlImage = "https://" + bucketName + ".s3.amazonaws.com/" + key;
-        //Save data
-        var imageUpload = saveUrlImage(urlImage);
-
-        return "https://" + bucketName + ".s3.amazonaws.com/" + key;
-    }
-    */
-
+    /**
+     * Save an url in database
+     * @param imageUrl String url to access the image.
+     * @return Receive the return value from the save method of the JPA repository.
+     */
     public ImageUpload saveUrlImage (String imageUrl){
-        /*
-        for (String urlTemp : imageUrlList) {
-            if (urlTemp.isBlank()) {
-                return false;
-            }
-            imageUploadRepository.save(new ImageUpload(urlTemp));
-        }
-        */
+
         return imageUploadRepository.save(new ImageUpload(imageUrl));
+
     }
 
+    /**
+     * File size limit validate
+     * @param fileList List of images of the MultiparFile type
+     * @return boolean false if limit per file not exceeded.
+     * @throws IllegalArgumentException if limit per file exceeded.
+     */
     public boolean validateSizeFile (List<MultipartFile> fileList) throws IllegalArgumentException {
         //2mb size limit per file
         long sizeLimit = 2 * 1024 * 1024;
@@ -129,6 +114,12 @@ public class S3Service {
         return false;
     }
 
+    /**
+     * Request size limit validate
+     * @param fileList List of images of the MultiparFile type
+     * @return boolean false if quantity limit of the request not exceeded.
+     * @throws IllegalArgumentException if quantity limit of the request exceeded.
+     */
     public boolean validateSizeRequest (List<MultipartFile> fileList) throws IllegalArgumentException {
         //5 files limit per request
         int filesLimit = 5;
