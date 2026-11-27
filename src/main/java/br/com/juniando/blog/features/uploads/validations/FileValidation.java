@@ -16,6 +16,11 @@ public class FileValidation {
             ".jpg", "jpeg", ".png", ".webp"
     );
 
+    /**
+     * Valid the file format
+     * @param file Type MultiparFile containing a image
+     * @return false if null or empty. true if MIME type and extension were accepted during the check
+     */
     public static boolean isValidFileType (MultipartFile file){
         if (file == null || file.isEmpty()) {
             return false;
