@@ -3,11 +3,7 @@ package br.com.juniando.blog.features.uploads.services;
 import br.com.juniando.blog.features.uploads.models.ImageUpload;
 import br.com.juniando.blog.features.uploads.repositories.ImageUploadRepository;
 import br.com.juniando.blog.features.uploads.validations.FileValidation;
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,7 +11,6 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
-import java.awt.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -128,4 +123,5 @@ public class S3Service {
         }
         return false;
     }
+
 }
